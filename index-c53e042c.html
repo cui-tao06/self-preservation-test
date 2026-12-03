@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFF6EA">
+  <meta name="description" content="不是测你有多恋爱脑，是测你还剩多少自己">
+  <link rel="icon" href="data:,">
+  <title>谈恋爱后，你还剩多少自己？</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #FFF6EA;
+      --orange: #E8823A;
+      --peach: #F2A7A0;
+      --ink: #4A3226;
+      --muted: #795C4D;
+      --sand: #F7EFE5;
+      --line: #E8D8CB;
+      --edge: #E9BA99;
+      --paper: #FFFBF5;
+      --caramel: #A6481B;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      --serif: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", SimSun, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100svh;
+      background: var(--cream);
+      color: var(--ink);
+      font: 14px/1.8 var(--sans);
+    }
+    h1, h2, p, figure, blockquote, dl, dd, ul { margin: 0; }
+    button, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    :focus-visible { outline: 2px solid var(--caramel); outline-offset: 4px; }
+    h2[tabindex] { outline: none; }
+    ::selection { color: var(--ink); background: #F9C9BD; }
+
+    main {
+      width: min(100%, 506px);
+      margin-inline: auto;
+      padding: 20px 14px max(24px, env(safe-area-inset-bottom));
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--edge);
+      border-radius: 16px;
+      padding: 22px 20px;
+    }
+    .micro, .disclaimer { color: var(--muted); font-size: 12px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 48px;
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--orange);
+      color: #392316;
+      font-weight: 700;
+      transition: background-color 160ms ease;
+    }
+    .action svg { width: 17px; height: 17px; flex: none; }
+    .action.secondary { background: var(--paper); color: var(--ink); border-color: var(--edge); }
+
+    .intro-card { padding: 26px 22px 20px; }
+    .intro-subtitle { display: flex; align-items: center; gap: 8px; }
+    .intro-subtitle::before { content: ""; width: 16px; height: 1px; background: var(--orange); }
+    .intro-title {
+      margin-top: 19px;
+      font: 700 clamp(28px, 9.6vw, 45px)/1.18 var(--serif);
+      letter-spacing: -.035em;
+    }
+    .intro-title span { display: block; color: var(--caramel); }
+    .intro-art { display: block; width: min(100%, 270px); height: auto; margin: 11px auto 12px; }
+    .intro-pitch { font-size: 17px; line-height: 1.6; margin-bottom: 20px; text-wrap: balance; }
+    .intro-card .action { width: 100%; font-size: 17px; }
+    .intro-card .disclaimer { margin-top: 11px; text-align: center; }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .step { color: var(--caramel); font-size: 14px; font-weight: 700; letter-spacing: .08em; white-space: nowrap; }
+    .dimension-name { margin-top: 20px; }
+    .question-title { margin-top: 6px; font-size: clamp(20px, 5.85vw, 26px); line-height: 1.45; }
+    .options { display: grid; gap: 9px; margin-top: 22px; }
+    .option {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: center;
+      width: 100%;
+      gap: 11px;
+      min-height: 56px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: var(--sand);
+      text-align: left;
+      line-height: 1.55;
+    }
+    .option-letter {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--orange);
+      border-radius: 50%;
+      color: var(--caramel);
+      font-weight: 700;
+    }
+    .option[aria-pressed="true"] { background: #FAE4D5; border-color: var(--orange); }
+    .option[aria-pressed="true"] .option-letter { background: var(--orange); color: #392316; }
+    .option:disabled { cursor: default; }
+    .quiz-progress { margin-top: 21px; }
+    .progress-label { text-align: right; margin-bottom: 5px; }
+    progress {
+      display: block;
+      width: 100%;
+      height: 5px;
+      appearance: none;
+      border: 0;
+      border-radius: 99px;
+      overflow: hidden;
+      background: var(--line);
+      accent-color: var(--orange);
+    }
+    progress::-webkit-progress-bar { background: var(--line); }
+    progress::-webkit-progress-value { background: var(--orange); border-radius: 99px; }
+    progress::-moz-progress-bar { background: var(--orange); border-radius: 99px; }
+
+    .report-card { text-align: center; }
+    .report-header { text-align: left; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+    .report-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 3px 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .report-code { white-space: nowrap; }
+    .report-kicker { color: var(--caramel); font-weight: 700; letter-spacing: .09em; }
+    .result-title { margin-top: 21px; font: 700 48px/1.13 var(--serif); letter-spacing: -.03em; text-wrap: balance; }
+    .result-tagline { margin-top: 9px; font-size: 17px; line-height: 1.55; text-wrap: balance; }
+    .score-section { margin-top: 16px; }
+    .score-heading { color: var(--caramel); }
+    .score-value { display: block; font: 800 72px/.97 var(--sans); letter-spacing: -.035em; }
+    .score-caption { margin-top: 5px; }
+    .score-scale { margin-top: 15px; }
+    .scale-track {
+      position: relative;
+      height: 8px;
+      margin-inline: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--peach), var(--orange) 64%, var(--caramel));
+    }
+    .scale-dot {
+      position: absolute;
+      top: 50%;
+      left: var(--score, 0%);
+      width: 15px;
+      height: 15px;
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      background: var(--ink);
+      box-shadow: 0 1px 3px #4a32264d;
+      transform: translate(-50%, -50%);
+    }
+    .scale-labels { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 8px; line-height: 1.45; }
+    .scale-labels span:first-child { text-align: left; }
+    .scale-labels span:last-child { text-align: right; }
+
+    .dimension-section { margin-top: 21px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .radar { display: block; width: min(100%, 270px); height: auto; margin-inline: auto; }
+    .radar-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+    .radar-grid .outer { stroke: var(--edge); }
+    .radar-area { fill: var(--peach); fill-opacity: .52; stroke: var(--caramel); stroke-width: 1.7; stroke-linejoin: round; }
+    .radar-nodes { fill: var(--caramel); }
+    .radar-labels { fill: var(--muted); font: 12px var(--sans); }
+    .dimensions { text-align: left; }
+    .dimension-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 8px;
+      padding-block: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .dimension-row dt { font-weight: 700; }
+    .dimension-score { grid-row: 1; grid-column: 2; color: var(--caramel); font-weight: 700; }
+    .dimension-advice { grid-column: 1 / -1; color: var(--muted); text-wrap: balance; }
+    .tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 18px 0; padding: 0; list-style: none; }
+    .tags li { padding: 2px 8px; border-radius: 99px; background: #F9E2DC; font-size: 17px; line-height: 1.55; }
+    .reading { background: var(--sand); border-radius: 10px; padding: 12px 14px; text-align: left; }
+    .reading p + p { margin-top: 6px; }
+    .advice-label { display: block; font-weight: 700; }
+    .result-quote { margin-top: 19px; font-size: 17px; line-height: 1.55; font-weight: 700; text-wrap: balance; }
+    .report-footer { margin-top: 15px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .report-footer p + p { margin-top: 2px; }
+    .report-actions { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin-top: 11px; }
+    .report-actions button { padding-inline: 8px; }
+    .share-status:empty { display: none; }
+    .share-status { margin-top: 8px; text-align: center; }
+    .manual-share {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      background: var(--paper);
+      resize: vertical;
+    }
+
+    @media (min-width: 540px) {
+      main { padding-top: 36px; }
+      .card { padding-inline: 30px; }
+      .intro-card { padding-top: 33px; }
+    }
+    @media (max-width: 350px) {
+      .card { padding-inline: 14px; }
+      .tags li { padding-inline: 5px; }
+    }
+    @media (hover: hover) {
+      .action:hover { background: #EF9659; }
+      .action.secondary:hover, .option:hover:not(:disabled) { background: #F9E8DC; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+    @media print {
+      main { padding: 0; width: 100%; }
+      .report-actions, .share-status, .manual-share { display: none !important; }
+      .report-card { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .dimension-row, .reading { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="intro" class="card intro-card" aria-labelledby="intro-title">
+      <p class="micro intro-subtitle">恋爱主体性 · 自我保鲜度测试</p>
+      <h1 id="intro-title" class="intro-title">谈恋爱后，<span>你还剩多少自己？</span></h1>
+      <svg class="intro-art" viewBox="0 0 270 174" fill="none" aria-hidden="true">
+        <ellipse cx="135" cy="91" rx="119" ry="44" transform="rotate(-19 135 91)" stroke="#E9BA99" stroke-dasharray="2 5"/>
+        <circle cx="135" cy="87" r="65" fill="#F2A7A0" fill-opacity=".30"/>
+        <circle cx="135" cy="87" r="51" fill="#FFFBF5" stroke="#E8823A" stroke-width="1.5"/>
+        <circle cx="135" cy="87" r="43" stroke="#E9BA99"/>
+        <path d="M135 49v17m0 44v15m38-38h-16m-44 0H97m11-27 12 12m30 30 12 12m0-54-12 12m-30 30-12 12" stroke="#E8823A" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M135 76c-6-10-21-4-18 7 2 8 10 15 18 21 8-6 16-13 18-21 3-11-12-17-18-7Z" fill="#F2A7A0" stroke="#A6481B" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M135 35v8m0 88v8m52-52h-8m-88 0h-8" stroke="#A6481B" stroke-width="1.3" stroke-linecap="round"/>
+        <circle cx="24" cy="112" r="3" fill="#E8823A"/>
+        <path d="M228 42v16m-8-8h16M63 43v10m-5-5h10m139 70v12m-6-6h12" stroke="#A6481B" stroke-width="1.25" stroke-linecap="round"/>
+        <circle cx="217" cy="86" r="2.5" fill="#F2A7A0"/>
+      </svg>
+      <p class="intro-pitch">不是测你有多恋爱脑，是测你还剩多少自己</p>
+      <button id="start" class="action" type="button">
+        测测你的保鲜度
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <p class="disclaimer">本测试仅供娱乐参考，不是心理诊断</p>
+    </section>
+
+    <section id="quiz" class="card quiz-card" aria-labelledby="question-title" hidden>
+      <header class="quiz-header">
+        <p class="micro">按第一感受选，不要反复想</p>
+        <p id="step" class="step tabular"></p>
+      </header>
+      <p id="question-dimension" class="micro dimension-name"></p>
+      <h2 id="question-title" class="question-title" tabindex="-1" aria-describedby="step question-dimension"></h2>
+      <div id="options" class="options" role="group" aria-labelledby="question-title"></div>
+      <div class="quiz-progress">
+        <p id="answered" class="micro progress-label tabular"></p>
+        <progress id="progress" max="8" value="0" aria-label="答题进度"></progress>
+      </div>
+    </section>
+
+    <section id="result" aria-labelledby="result-title" hidden>
+      <article class="card report-card">
+        <header class="report-header">
+          <p class="micro">恋爱主体性 · 自我保鲜度报告</p>
+          <div class="micro report-meta tabular">
+            <p id="report-kicker" class="report-kicker"></p>
+            <p class="report-code"><span id="report-number"></span> / <time id="report-date"></time></p>
+          </div>
+        </header>
+        <h2 id="result-title" class="result-title" tabindex="-1"></h2>
+        <p id="result-tagline" class="result-tagline"></p>
+        <div class="score-section">
+          <div class="score-heading">
+            <strong id="score-value" class="score-value tabular" aria-describedby="score-caption"></strong>
+            <p id="score-caption" class="micro score-caption">自我保鲜度</p>
+          </div>
+          <div class="score-scale" aria-hidden="true">
+            <div id="scale-track" class="scale-track"><span class="scale-dot"></span></div>
+            <div class="micro scale-labels tabular"><span>0 被爱淹没</span><span>50 刚刚好</span><span>100 闪闪发光</span></div>
+          </div>
+        </div>
+        <div class="dimension-section">
+          <figure>
+            <svg class="radar" viewBox="0 0 270 174" role="img" aria-labelledby="radar-title">
+              <title id="radar-title">四维度雷达图</title>
+              <g class="radar-grid">
+                <polygon class="outer" points="135,28 193,86 135,144 77,86"/>
+                <polygon points="135,42.5 178.5,86 135,129.5 91.5,86"/>
+                <polygon points="135,57 164,86 135,115 106,86"/>
+                <polygon points="135,71.5 149.5,86 135,100.5 120.5,86"/>
+                <path d="M135 28v116M77 86h116"/>
+              </g>
+              <polygon id="radar-area" class="radar-area"/>
+              <g id="radar-nodes" class="radar-nodes"><circle r="3"/><circle r="3"/><circle r="3"/><circle r="3"/></g>
+              <g class="radar-labels" text-anchor="middle" aria-hidden="true">
+                <text x="135" y="16">自己的时间</text>
+                <text x="228" y="90">自己的决定</text>
+                <text x="135" y="164">自己的情绪出口</text>
+                <text x="37" y="90">自己的朋友圈</text>
+              </g>
+            </svg>
+          </figure>
+          <dl id="dimensions" class="dimensions"></dl>
+        </div>
+        <ul id="tags" class="tags" aria-label="档位标签"></ul>
+        <div class="reading">
+          <p><strong class="advice-label">保鲜小建议</strong><span id="small-advice"></span></p>
+        </div>
+        <blockquote class="result-quote">爱 TA 的同时，别把自己调成静音。</blockquote>
+        <footer class="micro report-footer">
+          <p>测测你的保鲜度</p>
+          <p class="disclaimer">本测试仅供娱乐参考，不是心理诊断</p>
+        </footer>
+      </article>
+      <div class="report-actions">
+        <button id="share" class="action" type="button">发给朋友测测</button>
+        <button id="retake" class="action secondary" type="button">再测一次</button>
+      </div>
+      <p id="share-status" class="micro share-status" role="status"></p>
+      <textarea id="manual-share" class="manual-share" aria-label="分享文案" readonly rows="3" hidden></textarea>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    const dimensions = [
+      { name: '自己的时间', advice: '这周留半天给自己，做一件只为自己开心的事。' },
+      { name: '自己的决定', advice: '下一次做决定，先问问自己想要什么，再听别人的。' },
+      { name: '自己的情绪出口', advice: '委屈了就说出来，不用等对方来猜。' },
+      { name: '自己的朋友圈', advice: '这周约一个朋友吃顿饭，聊聊近况。' }
+    ];
+
+    const questions = [
+      {
+        prompt: '周末你本来约好了自己去看展，TA 临时说想约你，你会？',
+        options: [
+          ['推掉自己的安排去陪 TA', 0],
+          ['去了看展，但全程都在想 TA 会不会不高兴', 1],
+          ['照常去看展，自己的时间就是自己的', 3],
+          ['去了看展，偶尔闪过一点内疚，但很快过去了', 2]
+        ]
+      },
+      {
+        prompt: '有时候你只想自己待一会儿，什么都不干，TA 问你怎么不回消息，你会？',
+        options: [
+          ['赶紧回消息，怕 TA 多想', 0],
+          ['如实说“我想自己待一会儿，晚点聊”，心里很坦然', 3],
+          ['回了，但编了个借口说自己在忙', 1],
+          ['如实说了，但还是有点怕 TA 不高兴', 2]
+        ]
+      },
+      {
+        prompt: '你攒了好久的钱，想买个自己喜欢了很久的东西，TA 说“没必要，浪费钱”，你会？',
+        options: [
+          ['那就别买了', 0],
+          ['还是买了，也跟 TA 分享为什么喜欢', 3],
+          ['先搁置，等 TA 哪天心情好再提', 1],
+          ['还是买了，但会反复跟 TA 解释为什么', 2]
+        ]
+      },
+      {
+        prompt: '朋友都说 TA 不适合你，你会？',
+        options: [
+          ['朋友说得对，开始怀疑这段关系', 0],
+          ['听听就好，自己心里有数', 2],
+          ['嘴上说不在意，心里一直在想', 1],
+          ['我怎么看 TA，比别人怎么说重要', 3]
+        ]
+      },
+      {
+        prompt: '你因为 TA 的一句话委屈了，你会？',
+        options: [
+          ['不说，等 TA 自己发现', 0],
+          ['当时就说，不让它过夜', 3],
+          ['假装没事，越想越气', 1],
+          ['过一会儿找个时机好好说', 2]
+        ]
+      },
+      {
+        prompt: '今天在外面受了气，回到家一句话都不想说，TA 问你怎么了，你会？',
+        options: [
+          ['说“没事”，不想给 TA 添麻烦', 0],
+          ['简单说说，讲个大概', 2],
+          ['说“没事”，但希望 TA 能看出来', 1],
+          ['直接说“今天受气了，想跟你聊聊”', 3]
+        ]
+      },
+      {
+        prompt: '好朋友给你发消息：“好久没见了，周末出来吃顿饭？”你第一反应是？',
+        options: [
+          ['先问问 TA 那天想干嘛，再决定去不去', 0],
+          ['想去，但怕 TA 不高兴，先哄哄 TA 再说', 1],
+          ['答应了，顺便问 TA 要不要一起来', 2],
+          ['答应了，朋友的局就是朋友的局', 3]
+        ]
+      },
+      {
+        prompt: 'TA 要出差/回家一周，你一个人过这一周，你会？',
+        options: [
+          ['天天数着日子等 TA 回来，什么都不想干', 0],
+          ['除了上班就是等 TA 的消息', 1],
+          ['约朋友吃吃饭，把之前想做的事补上', 2],
+          ['该干嘛干嘛，一周很快就过去了', 3]
+        ]
+      }
+    ];
+
+    const tiers = [
+      { minimum: 90, name: '稳稳的自己', reading: '你爱得清醒，也活得完整。', tags: ['边界清晰', '情绪自洽', '生活有光'] },
+      { minimum: 70, name: '温柔守恒', reading: '你还在自己的位置上，只是偶尔会为爱让路。', tags: ['大多清醒', '偶尔心软', '懂得回头'] },
+      { minimum: 40, name: '正在流失，请抱抱自己', reading: '你为爱让出了太多，先把自己找回来一点。', tags: ['需要充电', '值得被抱抱', '正在找回'] },
+      { minimum: 0, name: '先把自己找回来', reading: '你不是不爱自己，只是一时把自己弄丢了。', tags: ['先抱抱自己', '慢慢找回', '你值得'] }
+    ];
+
+    const get = (id) => document.getElementById(id);
+    const intro = get('intro');
+    const quiz = get('quiz');
+    const result = get('result');
+    const options = get('options');
+    const progress = get('progress');
+    const shareStatus = get('share-status');
+    const manualShare = get('manual-share');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const dateFormat = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+    });
+    let answers = [];
+    let answering = false;
+    let currentResult;
+
+    function showScreen(screen, heading) {
+      for (const section of [intro, quiz, result]) section.hidden = section !== screen;
+      window.scrollTo(0, 0);
+      heading.focus({ preventScroll: true });
+    }
+
+    function renderProgress() {
+      progress.value = answers.length;
+      get('answered').textContent = answers.length + '/' + questions.length;
+    }
+
+    function renderQuestion() {
+      const index = answers.length;
+      const question = questions[index];
+      const heading = get('question-title');
+      get('step').textContent = String(index + 1).padStart(2, '0') + '/' + String(questions.length).padStart(2, '0');
+      get('question-dimension').textContent = dimensions[Math.floor(index / 2)].name;
+      heading.textContent = question.prompt;
+      options.replaceChildren(...question.options.map(([label, score], optionIndex) => {
+        const button = document.createElement('button');
+        button.className = 'option';
+        button.type = 'button';
+        button.setAttribute('aria-pressed', 'false');
+        const letter = document.createElement('span');
+        letter.className = 'option-letter';
+        letter.textContent = 'ABCD'[optionIndex];
+        const copy = document.createElement('span');
+        copy.textContent = label;
+        button.append(letter, copy);
+        button.addEventListener('click', () => chooseAnswer(button, score));
+        return button;
+      }));
+      answering = false;
+      renderProgress();
+      showScreen(quiz, heading);
+    }
+
+    function chooseAnswer(button, score) {
+      if (answering) return;
+      answering = true;
+      button.setAttribute('aria-pressed', 'true');
+      for (const option of options.children) option.disabled = true;
+      answers.push(score);
+      renderProgress();
+      const next = answers.length === questions.length ? renderResult : renderQuestion;
+      if (reducedMotion.matches) next();
+      else window.setTimeout(next, 145);
+    }
+
+    function tierFor(score) {
+      return tiers.find((tier) => score >= tier.minimum);
+    }
+
+    function calculateResult(scores) {
+      const total = Math.round(scores.reduce((sum, score) => sum + score, 0) / 24 * 100);
+      const dimensionScores = dimensions.map((dimension, index) => ({
+        ...dimension,
+        score: Math.round((scores[index * 2] + scores[index * 2 + 1]) / 6 * 100)
+      }));
+      // A tie uses the first minimum in the report's dimension order.
+      const lowest = dimensionScores.reduce((minimum, dimension) => dimension.score < minimum.score ? dimension : minimum);
+      return { total, tier: tierFor(total), dimensionScores, lowest };
+    }
+
+    function renderRadar(dimensionScores) {
+      const axes = [[0, -58], [58, 0], [0, 58], [-58, 0]];
+      const nodes = get('radar-nodes').children;
+      const points = axes.map(([dx, dy], index) => {
+        const fraction = dimensionScores[index].score / 100;
+        const x = 135 + dx * fraction;
+        const y = 86 + dy * fraction;
+        nodes[index].setAttribute('cx', x);
+        nodes[index].setAttribute('cy', y);
+        return x + ',' + y;
+      });
+      get('radar-area').setAttribute('points', points.join(' '));
+    }
+
+    function renderResult() {
+      currentResult = calculateResult(answers);
+      const { total, tier, dimensionScores, lowest } = currentResult;
+      const heading = get('result-title');
+      const date = Object.fromEntries(dateFormat.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+      const time = get('report-date');
+      time.dateTime = [date.year, date.month, date.day].join('-');
+      time.textContent = [date.year, date.month, date.day].join('.');
+      get('report-number').textContent = '#' + Math.random().toString(36).slice(2, 8).padEnd(6, '0').toUpperCase();
+      get('report-kicker').textContent = 'SELF-FRESHNESS · ' + total;
+      heading.textContent = tier.name;
+      get('result-tagline').textContent = tier.reading;
+      get('score-value').textContent = total;
+      get('scale-track').style.setProperty('--score', total + '%');
+      renderRadar(dimensionScores);
+      get('dimensions').replaceChildren(...dimensionScores.map(({ name, score, advice }) => {
+        const row = document.createElement('div');
+        row.className = 'dimension-row';
+        const term = document.createElement('dt');
+        term.textContent = name;
+        const value = document.createElement('dd');
+        value.className = 'dimension-score tabular';
+        value.textContent = score;
+        const detail = document.createElement('dd');
+        detail.className = 'dimension-advice';
+        detail.textContent = advice;
+        row.append(term, value, detail);
+        return row;
+      }));
+      get('tags').replaceChildren(...tier.tags.map((tag) => {
+        const item = document.createElement('li');
+        item.textContent = tag;
+        return item;
+      }));
+      get('small-advice').textContent = lowest.advice;
+      showScreen(result, heading);
+    }
+
+    function startQuiz() {
+      answers = [];
+      currentResult = undefined;
+      shareStatus.textContent = '';
+      manualShare.hidden = true;
+      renderQuestion();
+    }
+
+    async function shareResult() {
+      const completedResult = currentResult;
+      const { total, tier } = completedResult;
+      const message = '测测你谈恋爱后还剩多少自己，我的自我保鲜度是 ' + total + ' 分（' + tier.name + '），你也来测测：' + location.href;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(message);
+        copied = true;
+      } catch {
+        if (currentResult !== completedResult) return;
+        manualShare.value = message;
+        manualShare.hidden = false;
+        manualShare.focus({ preventScroll: true });
+        manualShare.select();
+        try { copied = document.execCommand('copy'); } catch { copied = false; }
+      }
+      if (currentResult !== completedResult) return;
+      manualShare.hidden = copied;
+      shareStatus.textContent = copied ? '已复制分享文案' : '请选择并复制分享文案';
+      if (copied) get('share').focus({ preventScroll: true });
+      else manualShare.scrollIntoView({ block: 'nearest' });
+    }
+
+    get('start').addEventListener('click', startQuiz);
+    get('retake').addEventListener('click', startQuiz);
+    get('share').addEventListener('click', shareResult);
+  </script>
+</body>
+</html>
